@@ -1,45 +1,85 @@
 (()=>{"use strict";
-const KEY="oak-field-journal-v1",DAY_MS=300000,$=id=>document.getElementById(id);
-const fresh=()=>({started:false,day:1,watered:false,growth:0,observations:0,notes:[],seen:[],tasks:{},dayStartedAt:0,nightmareSeen:[]});
-let s;try{s={...fresh(),...JSON.parse(localStorage.getItem(KEY)||"null")};s.tasks=s.tasks||{};s.seen=s.seen||[];s.nightmareSeen=s.nightmareSeen||[]}catch{s=fresh()}
-const normal=["The seedling is smaller than I expected. The room gets good morning light. I should remember to water it.","A second leaf has opened. It looks healthier today. I moved the pot closer to the window.","The stem is stronger now. I think it likes this corner. The room feels warmer in the afternoon.","The branches are beginning to spread. I should take a photograph before it gets much bigger."];
-const odd=["I found a little patch of soil on the floor. The pot hasn't moved. I cleaned it up.","One leaf was facing the wall this morning. I turned the pot toward the window. It was facing the wall again later.","The room was quiet when I came in. I had the odd feeling that I had interrupted something.","I watered the soil. It was already damp. I am certain I checked it before I left.","There is a shape in the reflection of the window. It disappears when I look directly at it.","I don't remember writing this sentence. The handwriting in the journal is still mine.","The tree is taller than it was last night. I did not leave the light on.","I stood by the door for a while. I thought I heard leaves moving. There was no wind."];
-const late=["The window is closed. The leaves are moving anyway.","I did not water it today. The soil is wet. There are no footprints near the pot.","The journal was open when I came back. A new line had appeared: YOU CAME BACK.","I think the room is getting smaller. The tree is not.","I moved the pot away from the window. The shadow stayed where it was.","I can hear something very faint when the room is completely quiet. It stops when I approach the tree.","There is a new leaf. Its underside is pale, almost like paper. There are tiny marks on it.","I should leave the room. I keep thinking that. I keep coming back."];
-const dreams=["The tree is growing through the ceiling. You try to call someone, but the room swallows your voice.","You are standing outside your own window. Inside, someone is watering the oak. They look exactly like you.","The room is dark. The tree is missing. Something taps gently from inside the empty flowerpot.","You wake in the dream and see the oak beside your bed. Its leaves brush your face. Then everything goes still.","A familiar voice asks you why you left the door open. You don't remember opening it."];
+const $=id=>document.getElementById(id),KEY="oak-journal-complete-v2",DAY_MS=180000,MAX_DAY=10;
+const fresh=()=>({started:false,day:1,startedAt:0,watered:false,growth:0,health:3,tasks:{},notes:[],events:[],choices:{},ending:"",sound:false});
+let s;try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");s=raw?{...fresh(),...raw,tasks:raw.tasks||{},notes:raw.notes||[],events:raw.events||[],choices:raw.choices||{}}:fresh()}catch{s=fresh()}
+let toastTimer=0,ambience=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
-const stage=()=>s.day<3?0:s.day<6?1:s.day<10?2:3;
-function note(t){s.notes.push(t);$("note").textContent=t;$("entry").textContent="ENTRY "+String(s.notes.length).padStart(2,"0");save()}
-function pick(a){let p=a.filter(x=>!s.seen.includes(x));let v=p.length?p[Math.floor(Math.random()*p.length)]:a[Math.floor(Math.random()*a.length)];s.seen.push(v);return v}
-function toast(t){let e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
-function elapsed(){return Math.max(0,Date.now()-(s.dayStartedAt||Date.now()))}
-function remaining(){return Math.max(0,DAY_MS-elapsed())}
-function completed(){return Object.values(s.tasks).filter(Boolean).length}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const stage=()=>s.day<=3?0:s.day<=5?1:s.day<=7?2:3;
+const elapsed=()=>Math.max(0,Date.now()-(s.startedAt||Date.now()));
+const left=()=>Math.max(0,DAY_MS-elapsed());
+const done=()=>Object.values(s.tasks).filter(Boolean).length;
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2300)};
+const note=t=>{s.notes.push({day:s.day,text:t});if(s.notes.length>80)s.notes.shift();$("journal-text").textContent=t;$("entry-count").textContent="ENTRY "+String(s.notes.length).padStart(2,"0");save()};
+const normalNotes=["The seedling is smaller than I expected. I think it will like this window.","The first leaves look brighter today. I moved the pot a little closer to the light.","I had breakfast by the window. The oak makes the room feel less empty.","The room is clean, the soil is damp, and the afternoon is quiet. A good day.","I think I can see a tiny new branch. I should take a picture tomorrow."];
+const strange=[
+["A leaf was on the floor. I put it back in the pot. It was still green.","There was a soft tapping at the window. Probably a branch outside. There are no trees near this wall.","The reflection looked a little late when I moved. I blinked and it was normal."],
+["The soil was damp before I watered it. Maybe I did it earlier and forgot.","I found a little line in the journal that I don't remember writing: KEEP THE WINDOW CLOSED.","The tree's shadow points toward the door, even when the sun is behind it."],
+["The room is quiet, but the leaves keep trembling. The window is shut.","I counted the branches twice. I got a different number each time.","There is a shape behind the leaves. It disappears when I look straight at it."]
+];
+const nightLines=["A faint sound comes from the other side of the glass.","You wake for a moment. The room is quiet again.","Something brushes the window. When you look, the garden is empty.","A dream about roots, deep underground. You forget most of it by morning."];
+function showDialog(kicker,title,body,choices,callback){$("dialog-kicker").textContent=kicker;$("dialog-title").textContent=title;$("dialog-body").textContent=body;const box=$("dialog-choices");box.innerHTML="";$("dialog-close").classList.toggle("hidden",!!choices?.length);(choices||[]).forEach(c=>{const b=document.createElement("button");b.textContent=c.label;b.onclick=()=>{closeDialog();callback?.(c.value)};box.appendChild(b)});$("overlay").classList.remove("hidden");}
+function closeDialog(){$("overlay").classList.add("hidden")}
+$("dialog-close").onclick=closeDialog;
 function render(){
- const n=stage(),left=remaining(),m=Math.ceil(left/1000),mins=Math.floor(m/60),secs=m%60;
- $("day").textContent="DAY "+String(s.day).padStart(2,"0");$("clock").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
- $("timefill").style.width=(100-left/DAY_MS*100)+"%";$("period").textContent=left>210000?"MORNING":left>105000?"AFTERNOON":left>0?"EVENING":"NIGHT";
- $("soil").textContent=s.watered?"DAMP":"DRY";$("light").textContent=n>=3?"DIM":"ENOUGH";$("growth").textContent=s.growth<3?"SEEDLING":s.growth<7?"SAPLING":s.growth<11?"YOUNG OAK":"MATURE";
- $("scene").classList.toggle("unsettled",n>=1);$("scene").classList.toggle("wrong",n>=2);document.body.classList.toggle("late",n>=3);
- $("caption").textContent=["A young oak. Daylight through the window.","The room is quiet. The light feels a little different.","The window reflection doesn't quite match the room.","It is difficult to tell where the shadow begins."][n];
- $("tree").style.transform="scaleY("+(1+Math.min(s.growth,12)*.045+(n>=2?.1:0))+") translateX("+(n>=2?3:0)+"px)";
- $("leaves").style.transformOrigin="130px 150px";$("leaves").style.transform="scale("+(1+Math.min(s.growth,10)*.025)+")";$("sun").style.opacity=n>=3?".16":n>=2?".35":"1";
- $("taskcount").textContent=completed()+" / 5 COMPLETE";
- ["water","breakfast","tidy","rest","check"].forEach(k=>{let b=$("task-"+k),done=!!s.tasks[k];b.classList.toggle("done",done);b.disabled=done||(k!=="water"&&!s.watered);b.querySelector("strong").textContent=done?"DONE":k==="water"?"FIRST":"DO"});
- $("sleep").disabled=left>0;$("sleep-hint").textContent=left>0?"The day isn't over yet.":"The house is quiet. Time for bed.";
+ const n=stage(),remaining=left(),secs=Math.ceil(remaining/1000),mm=Math.floor(secs/60),ss=secs%60;
+ $("day-label").textContent="DAY "+String(s.day).padStart(2,"0");$("clock").textContent=String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+ $("day-progress").style.width=(100-remaining/DAY_MS*100)+"%";$("period").textContent=remaining>120000?"MORNING":remaining>45000?"AFTERNOON":"EVENING";
+ $("chapter-label").textContent=["A QUIET BEGINNING","SMALL DIFFERENCES","SOMETHING IS WRONG","THE LAST DAYS"][n];
+ $("soil-status").textContent=s.watered?"DAMP":"NEEDS WATER";$("growth-status").textContent=s.growth<2?"SEEDLING":s.growth<5?"YOUNG OAK":s.growth<8?"GROWING OAK":"A LITTLE TREE";
+ $("room-status").textContent=n===0?"PEACEFUL":n===1?"QUIET":n===2?"UNSETTLED":"DISTORTED";$("day-status").textContent=String(s.day).padStart(2,"0")+" / "+MAX_DAY;
+ $("room").classList.toggle("unsettled",n===1);$("room").classList.toggle("wrong",n===2);$("room").classList.toggle("deep",n===3);
+ $("scene-caption").textContent=["Morning light rests on the leaves.","The room feels a little quieter today.","Something about the reflection seems wrong.","The room looks familiar. It doesn't feel familiar."][n];
+ $("tree-art").style.transform="scale("+(1+s.growth*.035)+")";$("leaf-cluster").style.transformOrigin="140px 150px";$("leaf-cluster").style.transform="scale("+(1+s.growth*.025)+")";
+ $("sun").style.opacity=n===3?".08":n===2?".35":"1";
+ $("task-count").textContent=done()+" / 4";
+ ["water","breakfast","tidy","rest"].forEach(k=>{const b=$(k);b.classList.toggle("done",!!s.tasks[k]);b.disabled=!!s.tasks[k]||(k!=="water"&&!s.watered);b.querySelector(".task-state").textContent=s.tasks[k]?"DONE":k==="water"?"CARE":"DO"});
+ $("sleep").disabled=remaining()>0;
 }
-function begin(){s.started=true;if(!s.dayStartedAt)s.dayStartedAt=Date.now();save();$("intro").classList.add("hidden");$("game").classList.remove("hidden");if(!s.notes.length)note(normal[0]);render()}
-function complete(k,message){if(s.tasks[k])return;if(k!=="water"&&!s.watered)return toast("Water the oak first. It's your morning routine.");s.tasks[k]=true;if(k==="water"){s.watered=true;s.growth=Math.min(12,s.growth+1)}note(message);render();save()}
-$("begin").onclick=begin;
-$("task-water").onclick=()=>complete("water","I watered the oak. The soil is dark and damp. That's a good start to the morning.");
-$("task-breakfast").onclick=()=>complete("breakfast","Breakfast was simple. The morning feels ordinary, in a good way.");
-$("task-tidy").onclick=()=>complete("tidy","I tidied the room. Everything is where it should be.");
-$("task-rest").onclick=()=>complete("rest","I sat down for a while and did nothing. It was nice to have a quiet moment.");
-$("task-check").onclick=()=>complete("check",stage()===0?"The oak looks healthy. A tiny new bud is forming near the top.":"I checked the oak. The leaves look alright. I think.");
-$("observe").onclick=()=>{s.observations++;let n=stage();note(n===0?(s.observations%2?"The leaves are a healthy green. A tiny new bud is forming near the top.":"There is nothing unusual. Just a small tree, quietly growing."):pick(n===1?odd.slice(0,4):n===2?odd.slice(4):late));if(n>=1&&s.observations%3===0)toast("You have the feeling you should step away.");save()};
-function sleep(){if(remaining()>0)return;const n=stage();$("dream-text").textContent=n===0?"You dream of a quiet garden. Sunlight rests on the leaves.":pick(dreams.slice(0,Math.min(dreams.length,n+2)));$("nightmare").classList.remove("hidden")}
-$("sleep").onclick=sleep;
-$("wake").onclick=()=>{$("nightmare").classList.add("hidden");s.day++;s.watered=false;s.tasks={};s.dayStartedAt=Date.now();let n=stage();let waking=["Morning. The room is just as you left it. The oak is fine.","You wake up in your bed. Sunlight on the wall. Nothing out of place.","A new morning. Your dream is already becoming difficult to remember."];let line=waking[Math.floor(Math.random()*waking.length)];if(n===1&&s.day===3)line="You wake up. Everything is normal. The tree looks fine. You must have had a strange dream.";if(n>=2&&s.day%2===0)line="Morning. Your room looks exactly as it should. The oak is fine. The window is closed.";note(line);render();save();toast("A new day. Start with the oak.")};
-function tick(){if(!s.started)return;render();if(remaining()===0&& !$("sleep").dataset.ready){$("sleep").dataset.ready="yes";toast("It's getting late. You can go to bed now.")}}
-if(s.started){$("intro").classList.add("hidden");$("game").classList.remove("hidden");if(!s.dayStartedAt)s.dayStartedAt=Date.now();render();if(s.notes.length){$("note").textContent=s.notes.at(-1);$("entry").textContent="ENTRY "+String(s.notes.length).padStart(2,"0")}}
-setInterval(tick,250);
+function begin(){s.started=true;if(!s.startedAt)s.startedAt=Date.now();save();$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");if(!s.notes.length)note(normalNotes[0]);render()}
+function action(k,text){if(s.tasks[k])return;if(k!=="water"&&!s.watered)return toast("Start with the oak. Water it first.");s.tasks[k]=true;if(k==="water"){s.watered=true;s.growth=clamp(s.growth+1,0,10);s.health=clamp(s.health+1,0,3)}note(text);render();save();if(k==="rest")toast("You feel a little more settled.");}
+$("start").onclick=()=>{if(s.started){begin();return}begin()};
+$("water").onclick=()=>action("water","I watered the oak. The soil is dark and cool. It seems happy here.");
+$("breakfast").onclick=()=>action("breakfast","Breakfast was simple. I ate by the window and watched the light move.");
+$("tidy").onclick=()=>action("tidy","I tidied the room. It feels good to have a little space.");
+$("rest").onclick=()=>action("rest","I sat quietly for a while. There was nothing I needed to do.");
+function observe(){const n=stage();let text;if(n===0)text=["The leaves are a healthy green. Nothing needs my attention right now.","A little patch of sunlight has moved across the floor.","The oak is still small. I wonder how tall it will grow."][Math.floor(Math.random()*3)];else{const pool=strange[n-1];text=pool[Math.floor(Math.random()*pool.length)];}note(text);if(n>=2&&Math.random()<.25)toast("You suddenly feel like looking away.");}
+$("look").onclick=observe;
+$("inspect").onclick=()=>{const n=stage();const lines=["The soil is loose and dark. The leaves look healthy.","There is a new mark on one leaf. It might be a tear.","The trunk seems to lean toward the window. I don't remember it doing that.","There is something pale between the roots. I don't want to touch it."];note(lines[n]);if(n>=2&&Math.random()<.35)toast("You hear a quiet rustle.");};
+function night(){if(left()>0)return;const n=stage();if(s.day===3&&!s.events.includes("first-night")){s.events.push("first-night");showDialog("THAT NIGHT","A sound at the window","Three soft taps. You look toward the glass. There is only your reflection. You decide it was a branch.",[{label:"Go back to sleep",value:"sleep"}],()=>nextDay());return}
+if(n>=1&&Math.random()<.55){const line=nightLines[Math.floor(Math.random()*nightLines.length)];showDialog("DURING THE NIGHT","A restless sleep",line,[{label:"Try to sleep again",value:"sleep"}],()=>nextDay());return}
+showDialog("END OF DAY "+String(s.day).padStart(2,"0"),"The house settles","You turn off the light. Tomorrow will be another ordinary day.",[{label:"Good night",value:"sleep"}],()=>nextDay());
+}
+$("sleep").onclick=night;
+function nextDay(){
+ if(s.day>=MAX_DAY){ending();return}
+ s.day++;s.startedAt=Date.now();s.watered=false;s.tasks={};
+ let text=s.day<=3?normalNotes[(s.day-1)%normalNotes.length]:s.day<=7?["Morning. Everything looks normal. I must have been tired.","The window was closed when I woke up. I always close it.","The room is the same. The tree looks a little taller."][Math.floor(Math.random()*3)]:"Morning. I woke before the alarm. The room was quiet. Too quiet.";
+ if(s.day===4)text="A new day. I found a small leaf on the floor. I don't remember it falling.";
+ if(s.day===7)text="I had the same dream again. This time, I remembered the window.";
+ note(text);render();save();toast("Day "+String(s.day).padStart(2,"0")+" — a new morning.");
+}
+function ending(){
+ const body="You stand in the quiet room. The oak has grown from a tiny seedling into something strong. The window is still. For a long time, nothing happens. Then the leaves move — though there is no wind. You understand that this little life has been asking you to notice it.";
+ showDialog("THE LAST PAGE","Some things remember.",""+body,[
+ {label:"Stay. Keep caring for the oak.",value:"stay"},
+ {label:"Open the window. Let the morning in.",value:"open"},
+ {label:"Close the journal and leave.",value:"leave"}
+ ],v=>{s.ending=v;s.events.push("ending-"+v);save();epilogue(v)});
+}
+function epilogue(v){
+ const lines={
+ stay:["THE CARETAKER","You stay. The room becomes quiet again. The oak keeps growing. Some nights, the leaves move when you are not looking. You keep the journal anyway.","You reached an ending: The Caretaker."],
+ open:["MORNING AIR","You open the window. A cold breeze crosses the room. For the first time in days, the reflection matches what is outside. The oak's leaves settle.","You reached an ending: Morning Air."],
+ leave:["THE EMPTY ROOM","You close the journal and walk away. The room remains behind you, quiet and still. The last page has one sentence: THANK YOU FOR COMING BACK.","You reached an ending: The Empty Room."]
+ };
+ const a=lines[v];showDialog(a[0],a[1],a[2],null,null);$("dialog-close").classList.remove("hidden");$("dialog-close").textContent="RETURN TO THE TITLE";$("dialog-close").onclick=()=>{closeDialog();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");$("start").textContent="CONTINUE JOURNAL";$("chapter-label").textContent="JOURNAL COMPLETE";};
+}
+function openJournal(){const all=s.notes.slice(-12).map(x=>"DAY "+String(x.day).padStart(2,"0")+" — "+x.text).join("\n\n");showDialog("FIELD JOURNAL","Things worth remembering",all||"Your journal is empty.",null,null);$("dialog-close").classList.remove("hidden");}
+$("journal-open").onclick=openJournal;
+$("reset").onclick=()=>showDialog("A NEW BEGINNING","Start over?","This will erase the journal saved on this device.",[{label:"Keep my journal",value:false},{label:"Erase it and begin again",value:true}],v=>{if(v){localStorage.removeItem(KEY);location.reload()}});
+$("sound-toggle").onclick=()=>{s.sound=!s.sound;save();$("sound-toggle").textContent=s.sound?"♫":"♪";toast(s.sound?"Ambient sound enabled where supported.":"Ambient sound muted.");};
+function tick(){if(!s.started||$("game-screen").classList.contains("hidden"))return;render();if(left()===0&&!s.events.includes("day-ended-"+s.day)){s.events.push("day-ended-"+s.day);save();toast("The evening has arrived. You can go to sleep.");}}
+if(s.started){$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");if(!s.startedAt)s.startedAt=Date.now();$("start").textContent="CONTINUE JOURNAL";render();if(s.notes.length){const last=s.notes[s.notes.length-1];$("journal-text").textContent=last.text;$("entry-count").textContent="ENTRY "+String(s.notes.length).padStart(2,"0")}}
+setInterval(tick,500);
 })();
