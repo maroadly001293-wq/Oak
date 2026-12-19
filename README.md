@@ -13,7 +13,7 @@ OAK is a self-contained, mobile-first browser game about caring for a young oak 
 ## Controls
 
 - **A / D** or **← / →** — walk left and right through the house.
-- **E** or the on-screen **E** button — interact with the oak when standing nearby.
+- **E** or the on-screen **E** button — interact with nearby objects throughout the house.\n- Explore the living room, kitchen, and bedroom; walk through the open doorways to move between them.\n- Nearby prompts tell you which object or daily activity can be used.
 - On phones, use the on-screen left and right buttons.
 - **Water / Breakfast / Tidy / Rest** — complete daily activities.
 - **Look around** — add an observation to your journal.
@@ -25,7 +25,7 @@ OAK is a self-contained, mobile-first browser game about caring for a young oak 
 ## Performance and compatibility
 
 - No game engine, external JavaScript library, web font, or remote asset dependency.
-- The walkable house is rendered with a lightweight Canvas 2D scene; the character, room props, and tree are drawn in code.
+- The three-room house is rendered with a lightweight Canvas 2D scene. The player, furniture, windows, oak, and room details are drawn procedurally; no sprite sheets or large image assets are required.\n- Movement includes camera follow, touch controls, room-scale traversal, and simple furniture collision boundaries. In-world interactions connect to the existing daily routine and journal systems.
 - Responsive layout for phone and desktop screens.
 - Reduced-motion preferences are respected.
 - Progress is stored locally with `localStorage`; no account or network connection is required after the files load.
