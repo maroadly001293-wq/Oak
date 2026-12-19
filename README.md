@@ -1,19 +1,34 @@
-# OAK — Field Journal
+# OAK — A Little Life
 
-A mobile-first browser game about caring for a young oak tree while ordinary life slowly becomes unsettling.
+OAK is a self-contained, mobile-first browser game about caring for a young oak tree — and slowly noticing that the room may not be as ordinary as it first seemed.
 
-## Daily loop
-- Each in-game day lasts **five real-time minutes**.
-- Start every morning by watering the oak.
-- Complete the small daily routine: breakfast, tidying the room, resting, and checking the tree.
-- Look around while the day passes.
-- When the five minutes are over, go to sleep. Some nights bring unsettling dreams.
-- Wake up to an apparently ordinary morning. The room and tree seem fine... at least at first.
+## The complete story loop
 
-## Play
-Open `index.html`, or enable GitHub Pages for the `main` branch and root folder.
+- Begin with a quiet room and a small seedling.
+- Each day lasts **three real-time minutes**. Water the tree, have breakfast, tidy the room, and rest. The routine is gentle; optional tasks are not a punishment system.
+- The oak grows as you care for it. The room and its reflections change gradually as the story advances.
+- From the middle of the story onward, small unsettling details and occasional night events may appear. They are deliberately restrained rather than constant.
+- Reach the final day and make a choice. There are **three different endings**.
 
-Progress and the current day's timer are saved in the browser's localStorage on this device. Refreshing the page does not restart the five-minute day.
+## Controls
 
-## Current prototype
-The game includes a five-minute real-time day cycle, a daily task routine, sleep/nightmare transitions, a growing tree, field notes, and gradually changing atmosphere. It uses no external libraries or assets.
+- **Water / Breakfast / Tidy / Rest** — complete daily activities.
+- **Look around** — add an observation to your journal.
+- **Check the oak** — inspect the tree and the room.
+- **Go to sleep** — available after the day's timer ends.
+- **Open journal** — review recent entries.
+- **↺** — reset the local save and start over.
+
+## Performance and compatibility
+
+- No game engine, external JavaScript library, web font, or remote asset dependency.
+- The room and tree artwork are lightweight CSS and inline SVG.
+- Responsive layout for phone and desktop screens.
+- Reduced-motion preferences are respected.
+- Progress is stored locally with `localStorage`; no account or network connection is required after the files load.
+
+## Run
+
+Open `index.html`, or enable GitHub Pages for the repository's `main` branch and root folder.
+
+This build is the complete first story version. It has been syntax-checked and its DOM references checked; it still needs a real-browser playthrough on mobile and desktop before it can be called fully tested.
