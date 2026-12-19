@@ -5,7 +5,8 @@ let s;try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");s=raw?{...fres
 let toastTimer=0,ambience=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const stage=()=>s.day<=3?0:s.day<=5?1:s.day<=7?2:3;\nwindow.OAK_GAME_STATE={growth:s.growth,day:s.day,stage:stage(),watered:s.watered};
+const stage=()=>s.day<=3?0:s.day<=5?1:s.day<=7?2:3;
+window.OAK_GAME_STATE={growth:s.growth,day:s.day,stage:stage(),watered:s.watered};
 const elapsed=()=>Math.max(0,Date.now()-(s.startedAt||Date.now()));
 const left=()=>Math.max(0,DAY_MS-elapsed());
 const done=()=>Object.values(s.tasks).filter(Boolean).length;
@@ -45,7 +46,8 @@ $("tidy").onclick=()=>action("tidy","I tidied the room. It feels good to have a 
 $("rest").onclick=()=>action("rest","I sat quietly for a while. There was nothing I needed to do.");
 function observe(){const n=stage();let text;if(n===0)text=["The leaves are a healthy green. Nothing needs my attention right now.","A little patch of sunlight has moved across the floor.","The oak is still small. I wonder how tall it will grow."][Math.floor(Math.random()*3)];else{const pool=strange[n-1];text=pool[Math.floor(Math.random()*pool.length)];}note(text);if(n>=2&&Math.random()<.25)toast("You suddenly feel like looking away.");}
 $("look").onclick=observe;
-document.addEventListener("oak:tree-interact",()=> $("inspect").click());\ndocument.addEventListener("oak:interact",e=>{const a=e.detail?.action;const map={inspect:"inspect",water:"water",breakfast:"breakfast",tidy:"tidy",rest:"rest",look:"look"};if(map[a])$(map[a]).click()});
+document.addEventListener("oak:tree-interact",()=> $("inspect").click());
+document.addEventListener("oak:interact",e=>{const a=e.detail?.action;const map={inspect:"inspect",water:"water",breakfast:"breakfast",tidy:"tidy",rest:"rest",look:"look"};if(map[a])$(map[a]).click()});
 $("inspect").onclick=()=>{const n=stage();const lines=["The soil is loose and dark. The leaves look healthy.","There is a new mark on one leaf. It might be a tear.","The trunk seems to lean toward the window. I don't remember it doing that.","There is something pale between the roots. I don't want to touch it."];note(lines[n]);if(n>=2&&Math.random()<.35)toast("You hear a quiet rustle.");};
 function night(){if(left()>0)return;const n=stage();if(s.day===3&&!s.events.includes("first-night")){s.events.push("first-night");showDialog("THAT NIGHT","A sound at the window","Three soft taps. You look toward the glass. There is only your reflection. You decide it was a branch.",[{label:"Go back to sleep",value:"sleep"}],()=>nextDay());return}
 if(n>=1&&Math.random()<.55){const line=nightLines[Math.floor(Math.random()*nightLines.length)];showDialog("DURING THE NIGHT","A restless sleep",line,[{label:"Try to sleep again",value:"sleep"}],()=>nextDay());return}
@@ -76,7 +78,9 @@ function epilogue(v){
  };
  const a=lines[v];showDialog(a[0],a[1],a[2],null,null);$("dialog-close").classList.remove("hidden");$("dialog-close").textContent="RETURN TO THE TITLE";$("dialog-close").onclick=()=>{closeDialog();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");$("start").textContent="CONTINUE JOURNAL";$("chapter-label").textContent="JOURNAL COMPLETE";};
 }
-function openJournal(){const all=s.notes.slice(-12).map(x=>"DAY "+String(x.day).padStart(2,"0")+" — "+x.text).join("\n\n");showDialog("FIELD JOURNAL","Things worth remembering",all||"Your journal is empty.",null,null);$("dialog-close").classList.remove("hidden");}
+function openJournal(){const all=s.notes.slice(-12).map(x=>"DAY "+String(x.day).padStart(2,"0")+" — "+x.text).join("
+
+");showDialog("FIELD JOURNAL","Things worth remembering",all||"Your journal is empty.",null,null);$("dialog-close").classList.remove("hidden");}
 $("journal-open").onclick=openJournal;
 $("reset").onclick=()=>showDialog("A NEW BEGINNING","Start over?","This will erase the journal saved on this device.",[{label:"Keep my journal",value:false},{label:"Erase it and begin again",value:true}],v=>{if(v){localStorage.removeItem(KEY);location.reload()}});
 function tick(){if(!s.started||$("game-screen").classList.contains("hidden"))return;render();if(left()===0&&!s.events.includes("day-ended-"+s.day)){s.events.push("day-ended-"+s.day);save();toast("The evening has arrived. You can go to sleep.");}}
