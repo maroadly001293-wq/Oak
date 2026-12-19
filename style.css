@@ -9,3 +9,12 @@
 .world-controls button:active{background:#849b70;color:#11170f}
 .world-controls #interact{font-size:12px}
 @media(min-width:700px){.world-controls{opacity:.72}.world-controls button{width:38px;height:38px}}
+
+/* OAK walkable-house controls and scene polish */
+#world-canvas{image-rendering:auto}
+.world-hint{top:auto;bottom:62px;left:10px;max-width:calc(100% - 20px);font-size:9px;background:#11170de8}
+.world-controls{left:10px;right:10px;bottom:10px;justify-content:space-between;pointer-events:none}
+.world-controls button{pointer-events:auto;border-radius:3px;box-shadow:0 3px 0 #0006;font-size:17px}
+.world-controls #interact{margin-left:auto;width:58px;background:#a0b18a;color:#172014;border-color:#d4ddc7}
+.room{background:#bdb99c;user-select:none;-webkit-user-select:none}
+@media(min-width:700px){.world-controls{left:auto;right:12px;justify-content:flex-end}.world-hint{bottom:12px;left:12px}}
