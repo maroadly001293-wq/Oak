@@ -2,28 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10130f"><meta name="description" content="OAK — a quiet little tree-care game.">
-<title>OAK — Field Journal</title><link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#10140f"><meta name="description" content="OAK — care for something small.">
+<title>OAK — A Little Life</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="grain"></div><main class="frame">
-<header class="topbar"><div class="brand"><b>O</b><span>OAK<small>FIELD JOURNAL</small></span></div><div id="day">DAY 01</div></header>
-<section class="intro" id="intro"><p class="eyebrow">A SMALL, QUIET RESPONSIBILITY</p><h1>Something to<br><em>look after.</em></h1><p>You were given a seedling. Keep it alive. Give it time.</p><button id="begin">BEGIN YOUR JOURNAL <span>↗</span></button><small class="micro">A slow game about ordinary days.</small></section>
-<section id="game" class="game hidden">
-<div class="daybar"><div><small>TIME LEFT IN TODAY</small><b id="clock">05:00</b></div><div class="time-track"><span id="timefill"></span></div><div id="period">MORNING</div></div>
-<div class="scene" id="scene"><div class="window"></div><div id="sun" class="sun"></div><div class="tree-wrap"><svg id="tree" viewBox="0 0 260 300" aria-label="Your oak tree"><path class="trunk" d="M128 270C126 220 134 190 128 150S119 105 124 80M128 178L65 130M129 153L180 91M127 205L58 184M131 188L199 154"/><g id="leaves"><ellipse cx="123" cy="65" rx="37" ry="31"/><ellipse cx="88" cy="101" rx="37" ry="29"/><ellipse cx="161" cy="99" rx="39" ry="31"/><ellipse cx="62" cy="130" rx="25" ry="21"/><ellipse cx="193" cy="127" rx="29" ry="24"/><ellipse cx="128" cy="128" rx="39" ry="33"/></g></svg><div class="pot"></div></div><div class="caption" id="caption">A young oak. Daylight through the window.</div><div class="scanlines"></div></div>
-<div class="status"><div><small>SOIL</small><b id="soil">DRY</b></div><div><small>LIGHT</small><b id="light">ENOUGH</b></div><div><small>GROWTH</small><b id="growth">SEEDLING</b></div></div>
-<section class="routine"><header><span>DAILY ROUTINE</span><span id="taskcount">0 / 5 COMPLETE</span></header><div class="tasks">
-<button class="task" id="task-water"><span class="task-icon">⌁</span><span><b>Water the oak</b><small>Start the morning with your tree.</small></span><strong>FIRST</strong></button>
-<button class="task" id="task-breakfast"><span class="task-icon">☼</span><span><b>Have breakfast</b><small>Something simple before the day begins.</small></span><strong>DO</strong></button>
-<button class="task" id="task-tidy"><span class="task-icon">⌂</span><span><b>Tidy your room</b><small>Put things back where they belong.</small></span><strong>DO</strong></button>
-<button class="task" id="task-rest"><span class="task-icon">◌</span><span><b>Take a little rest</b><small>Sit down. Let the room be quiet.</small></span><strong>DO</strong></button>
-<button class="task" id="task-check"><span class="task-icon">◎</span><span><b>Check on the oak</b><small>Make sure everything is alright.</small></span><strong>DO</strong></button>
+<div class="grain" aria-hidden="true"></div>
+<main class="app">
+<header class="topbar"><a class="brand" href="#" aria-label="Oak home"><span class="brand-mark">O</span><span>OAK<small>A LITTLE LIFE</small></span></a><div class="top-right"><span id="chapter-label">A QUIET BEGINNING</span><button id="reset" class="icon-btn" aria-label="Reset game" title="Start over">↺</button></div></header>
+<section id="title-screen" class="title-screen">
+<p class="eyebrow">A SMALL THING, IN YOUR CARE</p><h1>Some things<br>just need <em>time.</em></h1>
+<p class="lead">A little oak. A quiet room. A life that slowly becomes yours.</p>
+<button id="start" class="primary">START A NEW JOURNAL <span>↗</span></button>
+<p class="fine">A quiet, self-contained story. Your progress is saved on this device.</p>
+</section>
+<section id="game-screen" class="hidden">
+<div class="hud"><div><span id="day-label">DAY 01</span><strong id="clock">05:00</strong></div><div class="progress"><span id="day-progress"></span></div><span id="period">MORNING</span></div>
+<div class="room" id="room">
+<div class="wall"></div><div class="window-frame"><div class="window-view" id="window-view"><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="sun" id="sun"></div><div class="distant-hill"></div></div><div class="window-cross"></div></div>
+<div class="shelf"><i></i><i></i><i></i></div><div class="picture-frame"><span>✳</span></div>
+<div class="plant-table"><div class="plant-shadow"></div><div class="tree-art" id="tree-art">
+<svg viewBox="0 0 280 330" role="img" aria-label="A small oak tree"><path class="branch" d="M139 300 C137 245 145 213 139 172 C134 130 145 102 137 72 M140 211 L83 164 M141 185 L197 133 M139 244 L70 220 M142 231 L218 194 M138 148 L104 111 M142 125 L174 83"/><g class="leaf-cluster" id="leaf-cluster"><ellipse cx="139" cy="63" rx="34" ry="31"/><ellipse cx="103" cy="100" rx="38" ry="30"/><ellipse cx="174" cy="98" rx="39" ry="32"/><ellipse cx="69" cy="143" rx="28" ry="24"/><ellipse cx="210" cy="144" rx="30" ry="25"/><ellipse cx="138" cy="143" rx="43" ry="35"/><ellipse cx="100" cy="177" rx="30" ry="24"/><ellipse cx="177" cy="177" rx="33" ry="26"/></g><g id="odd-leaves"></g></svg><div class="pot"><span></span></div></div></div>
+<div class="floor"></div><div class="rug"></div><div class="room-caption" id="scene-caption">Morning light rests on the leaves.</div><div class="vhs" id="vhs"></div>
+</div>
+<div class="status-row"><div><small>SOIL</small><b id="soil-status">DRY</b></div><div><small>OAK</small><b id="growth-status">A SEEDLING</b></div><div><small>ROOM</small><b id="room-status">PEACEFUL</b></div><div><small>DAY</small><b id="day-status">01 / 10</b></div></div>
+<section class="daily"><header><span>YOUR DAY</span><span id="task-count">0 / 4</span></header><div class="task-grid">
+<button class="task" id="water"><span class="task-icon">⌁</span><span><b>Water the oak</b><small>Check the soil and give it a drink.</small></span><span class="task-state">CARE</span></button>
+<button class="task" id="breakfast"><span class="task-icon">☼</span><span><b>Have breakfast</b><small>Take a moment for yourself.</small></span><span class="task-state">LIFE</span></button>
+<button class="task" id="tidy"><span class="task-icon">⌂</span><span><b>Tidy the room</b><small>A little order feels good.</small></span><span class="task-state">LIFE</span></button>
+<button class="task" id="rest"><span class="task-icon">◌</span><span><b>Rest for a while</b><small>Let the afternoon pass.</small></span><span class="task-state">REST</span></button>
 </div></section>
-<div class="actions"><button id="observe"><i>◎</i>Look around<small>Take in the room</small></button><button id="sleep" disabled><i>☾</i>Go to sleep<small id="sleep-hint">The day isn't over yet.</small></button></div>
-<section class="journal"><header><span>FIELD NOTES</span><span id="entry">ENTRY 01</span></header><p id="note">The seedling is smaller than I expected. The room gets good morning light. I should remember to water it.</p></section>
-<small class="saved">YOUR JOURNAL SAVES AUTOMATICALLY ON THIS DEVICE.</small>
-</section><footer><span>OAK PROJECT</span><span>GROW QUIETLY.</span></footer></main>
-<div id="toast"></div><div id="nightmare" class="nightmare hidden" aria-live="polite"><p id="dream-label">SOMETIME DURING THE NIGHT</p><h2 id="dream-text">You hear something outside.</h2><small>...</small><button id="wake">WAKE UP</button></div>
+<div class="action-row"><button id="look" class="secondary"><span>◎</span> Look around</button><button id="inspect" class="secondary"><span>⌕</span> Check the oak</button><button id="sleep" class="primary sleep" disabled><span>☾</span> Go to sleep</button></div>
+<section class="journal"><header><span>FIELD JOURNAL</span><span id="entry-count">ENTRY 01</span></header><p id="journal-text">The seedling is smaller than I expected. I think it will like this window.</p><button id="journal-open" class="text-btn">OPEN JOURNAL ↗</button></section>
+<p class="save-note">SAVED AUTOMATICALLY ON THIS DEVICE</p>
+</section>
+<footer><span>OAK PROJECT</span><span>GROW QUIETLY.</span></footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"><div class="dialog"><p id="dialog-kicker" class="eyebrow">A NOTE</p><h2 id="dialog-title">A quiet moment.</h2><p id="dialog-body"></p><div id="dialog-choices" class="choices"></div><button id="dialog-close" class="primary hidden">CONTINUE</button></div></div>
 <script src="game.js"></script>
 </body></html>
