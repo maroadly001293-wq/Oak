@@ -78,7 +78,6 @@ function epilogue(v){
 function openJournal(){const all=s.notes.slice(-12).map(x=>"DAY "+String(x.day).padStart(2,"0")+" — "+x.text).join("\n\n");showDialog("FIELD JOURNAL","Things worth remembering",all||"Your journal is empty.",null,null);$("dialog-close").classList.remove("hidden");}
 $("journal-open").onclick=openJournal;
 $("reset").onclick=()=>showDialog("A NEW BEGINNING","Start over?","This will erase the journal saved on this device.",[{label:"Keep my journal",value:false},{label:"Erase it and begin again",value:true}],v=>{if(v){localStorage.removeItem(KEY);location.reload()}});
-$("sound-toggle").onclick=()=>{s.sound=!s.sound;save();$("sound-toggle").textContent=s.sound?"♫":"♪";toast(s.sound?"Ambient sound enabled where supported.":"Ambient sound muted.");};
 function tick(){if(!s.started||$("game-screen").classList.contains("hidden"))return;render();if(left()===0&&!s.events.includes("day-ended-"+s.day)){s.events.push("day-ended-"+s.day);save();toast("The evening has arrived. You can go to sleep.");}}
 if(s.started){$("title-screen").classList.add("hidden");$("game-screen").classList.remove("hidden");if(!s.startedAt)s.startedAt=Date.now();$("start").textContent="CONTINUE JOURNAL";render();if(s.notes.length){const last=s.notes[s.notes.length-1];$("journal-text").textContent=last.text;$("entry-count").textContent="ENTRY "+String(s.notes.length).padStart(2,"0")}}
 setInterval(tick,500);
