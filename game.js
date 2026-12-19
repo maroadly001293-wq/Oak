@@ -78,9 +78,7 @@ function epilogue(v){
  };
  const a=lines[v];showDialog(a[0],a[1],a[2],null,null);$("dialog-close").classList.remove("hidden");$("dialog-close").textContent="RETURN TO THE TITLE";$("dialog-close").onclick=()=>{closeDialog();$("game-screen").classList.add("hidden");$("title-screen").classList.remove("hidden");$("start").textContent="CONTINUE JOURNAL";$("chapter-label").textContent="JOURNAL COMPLETE";};
 }
-function openJournal(){const all=s.notes.slice(-12).map(x=>"DAY "+String(x.day).padStart(2,"0")+" — "+x.text).join("
-
-");showDialog("FIELD JOURNAL","Things worth remembering",all||"Your journal is empty.",null,null);$("dialog-close").classList.remove("hidden");}
+function openJournal(){const all=s.notes.slice(-12).map(x=>"DAY "+String(x.day).padStart(2,"0")+" — "+x.text).join("\n\n");showDialog("FIELD JOURNAL","Things worth remembering",all||"Your journal is empty.",null,null);$("dialog-close").classList.remove("hidden");}
 $("journal-open").onclick=openJournal;
 $("reset").onclick=()=>showDialog("A NEW BEGINNING","Start over?","This will erase the journal saved on this device.",[{label:"Keep my journal",value:false},{label:"Erase it and begin again",value:true}],v=>{if(v){localStorage.removeItem(KEY);location.reload()}});
 function tick(){if(!s.started||$("game-screen").classList.contains("hidden"))return;render();if(left()===0&&!s.events.includes("day-ended-"+s.day)){s.events.push("day-ended-"+s.day);save();toast("The evening has arrived. You can go to sleep.");}}
