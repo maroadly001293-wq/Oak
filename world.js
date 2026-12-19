@@ -142,7 +142,9 @@ function bindHold(id,key){
 window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(e.key==="e"||e.key==="E")interact()});
 window.addEventListener("keyup",e=>keys.delete(e.key));window.addEventListener("blur",()=>{keys.clear();document.querySelectorAll(".world-controls button").forEach(b=>delete b.dataset.pressed)});
 bindHold("move-left","ArrowLeft");bindHold("move-right","ArrowRight");document.getElementById("interact")?.addEventListener("pointerdown",e=>{e.preventDefault();interact()},{passive:false});
-const ro=new ResizeObserver(()=>{if(room.clientWidth>0&&room.clientHeight>0)resize()});ro.observe(room);resize();\ndocument.getElementById("start")?.addEventListener("click",()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{});});\nwindow.addEventListener("resize",resize);raf=requestAnimationFrame(frame);
+const ro=new ResizeObserver(()=>{if(room.clientWidth>0&&room.clientHeight>0)resize()});ro.observe(room);resize();
+document.getElementById("start")?.addEventListener("click",()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{});});
+window.addEventListener("resize",resize);raf=requestAnimationFrame(frame);
 document.addEventListener("visibilitychange",()=>{paused=document.hidden;last=0;if(!paused&&!raf)raf=requestAnimationFrame(frame)});
 window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);keys.clear()},{once:true});
 window.OAK_WORLD={get playerX(){return p.x},get cameraX(){return camera},interact};
