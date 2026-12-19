@@ -1,0 +1,26 @@
+/* Full-screen mobile game layout */
+:root{color-scheme:dark}
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;min-height:100dvh;background:#11170f;touch-action:manipulation}
+.grain,.topbar,footer{display:none!important}
+.app{width:100%;height:100dvh;min-height:0;margin:0;display:block;overflow:hidden}
+#title-screen{position:absolute;inset:0;z-index:5;width:100%;height:100dvh;max-width:none;margin:0;padding:clamp(28px,8vh,90px) 28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#283321,#0c100c 75%)}
+#title-screen.hidden{display:none!important}
+#title-screen h1{font-size:clamp(58px,13vw,100px)}
+#game-screen{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden;background:#171b16}
+#game-screen.hidden{display:none!important}
+.hud{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;grid-template-columns:64px 1fr auto;gap:10px;margin:0;padding:8px 10px;background:#10150dcc;border:1px solid #ffffff20;backdrop-filter:blur(8px);pointer-events:none}
+.hud strong{font-size:14px}
+.room{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;overflow:hidden;touch-action:none}
+#world-canvas{width:100%;height:100%;image-rendering:auto;touch-action:none}
+.world-hint{top:auto;bottom:calc(102px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;text-align:center;padding:8px 12px;border-radius:20px;background:#10150dbb;font-size:10px;pointer-events:none}
+.world-controls{position:absolute;z-index:7;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:14px;pointer-events:none}
+.world-controls button{pointer-events:auto;width:clamp(62px,16vw,82px);height:clamp(62px,16vw,82px);border-radius:50%;border:1px solid #ffffff75;background:#11170fd9;color:#f5f4e9;font-size:24px;box-shadow:0 5px 18px #0008;touch-action:none;-webkit-user-select:none;user-select:none}
+.world-controls #interact{margin-left:auto;width:clamp(68px,18vw,88px);height:clamp(68px,18vw,88px);font-size:15px;font-weight:700;background:#a0b18a;color:#172014;border:2px solid #d4ddc7}
+.world-controls button:active{transform:scale(.94);background:#c0d0a8;color:#11170f}
+.status-row,.daily,.action-row,.journal,.save-note{display:none!important}
+#toast{z-index:30;bottom:calc(112px + env(safe-area-inset-bottom));max-width:85vw}
+.overlay{z-index:40;padding:18px}
+.dialog{max-height:85dvh;overflow:auto}
+@media(orientation:landscape){.world-controls{padding-inline:24px}.world-controls button{width:66px;height:66px}.world-hint{bottom:18px;left:50%;}}
+@media(prefers-reduced-motion:reduce){.world-controls button{transition:none}}

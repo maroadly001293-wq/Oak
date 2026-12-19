@@ -82,14 +82,14 @@ function drawDoorways(){
 }
 function drawCharacter(t){
  const x=p.x,y=floorY();ctx.save();ctx.translate(Math.round(x),Math.round(y));if(p.dir<0)ctx.scale(-1,1);
- const step=p.walking?Math.sin(t*.018):0,bob=p.walking?Math.abs(Math.cos(t*.018))*2:0;
+ const gait=t*.009,step=p.walking?Math.sin(gait):0,bob=p.walking?Math.abs(Math.cos(gait))*2:0;
  ellipse(0,2,18,5,"#25271e55");
  // legs and shoes
- stroke(-5,-29+bob,-9+step*7,-5,"#303b34",9);stroke(5,-29+bob,9-step*7,-5,"#303b34",9);
+ stroke(-5,-29+bob,-9+step*9,-5,"#303b34",9);stroke(5,-29+bob,9-step*9,-5,"#303b34",9);
  box(-15,-7+ bob,14,6,"#29271f");box(2,-7-bob,15,6,"#29271f");
  // torso, collar and sleeves
  box(-12,-67+bob,24,39,"#526b55");box(-12,-67+bob,24,8,"#71836a");
- stroke(-10,-59+bob,-16-step*4,-35,"#b98f6e",7);stroke(10,-59+bob,16+step*4,-35,"#b98f6e",7);
+ stroke(-10,-59+bob,-16-step*6,-35,"#b98f6e",7);stroke(10,-59+bob,16+step*6,-35,"#b98f6e",7);
  // neck/head/hair
  box(-5,-73+bob,10,9,"#b98f6e");ellipse(0,-83+bob,12,14,"#c39b79");
  box(-13,-92+bob,26,8,"#51463a");box(-12,-87+bob,5,7,"#51463a");
@@ -99,11 +99,16 @@ function drawCharacter(t){
 }
 function obstacles(){return [[640,772],[ROOM+380,ROOM+720],[ROOM*2+120,ROOM*2+535]]}
 function move(dt){
- const dir=(keys.has("ArrowRight")||keys.has("d")||keys.has("D")?1:0)-(keys.has("ArrowLeft")||keys.has("a")||keys.has("A")?1:0);
- p.vx+=(dir*230-p.vx)*Math.min(1,dt*13);if(!dir)p.vx*=Math.max(0,1-dt*10);
- let next=clamp(p.x+p.vx*dt,18,W-18);
- for(const [a,b] of obstacles()){const left=a-PLAYER_W/2,right=b+PLAYER_W/2;if(p.x<=left&&next>left)next=left;if(p.x>=right&&next<right)next=right;if(p.x>left&&p.x<right&&next>p.x)next=right;if(p.x>left&&p.x<right&&next<p.x)next=left}
- p.x=next;if(dir)p.dir=dir;p.walking=Math.abs(p.vx)>12;
+ const right=keys.has("ArrowRight")||keys.has("d")||keys.has("D");
+ const left=keys.has("ArrowLeft")||keys.has("a")||keys.has("A");
+ const dir=(right?1:0)-(left?1:0);
+ const maxSpeed=260,accel=dir?1050:1450;
+ if(dir){p.vx+=dir*accel*dt;p.vx=clamp(p.vx,-maxSpeed,maxSpeed);p.dir=dir;}
+ else{const drop=accel*dt;p.vx=Math.abs(p.vx)<=drop?0:p.vx-Math.sign(p.vx)*drop;}
+ const previous=p.x;
+ p.x=clamp(p.x+p.vx*dt,PLAYER_W/2,W-PLAYER_W/2);
+ // Furniture is visual, not an invisible wall: the player can explore every room.
+ p.walking=Math.abs(p.x-previous)>0.5;
 }
 const points=[
  {id:"oak",x:590,label:"THE OAK",action:"oak",range:105},
@@ -126,11 +131,20 @@ function frame(t){if(paused){raf=requestAnimationFrame(frame);return}const dt=Ma
  drawPrompt(a);
  if(s.stage>=2){const shade=ctx.createLinearGradient(0,0,0,vh);shade.addColorStop(0,"#10170d12");shade.addColorStop(1,"#080b0a55");ctx.fillStyle=shade;ctx.fillRect(0,0,vw,vh)}
  raf=requestAnimationFrame(frame)}
-function bindHold(id,key){const b=document.getElementById(id);if(!b)return;const on=e=>{e.preventDefault();keys.add(key);try{b.setPointerCapture(e.pointerId)}catch{}};const off=e=>{e.preventDefault();keys.delete(key)};b.addEventListener("pointerdown",on);["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,off))}
+function bindHold(id,key){
+ const b=document.getElementById(id);if(!b)return;
+ const on=e=>{e.preventDefault();keys.add(key);b.dataset.pressed="1";};
+ const off=e=>{if(e)e.preventDefault();keys.delete(key);delete b.dataset.pressed;};
+ b.addEventListener("pointerdown",on,{passive:false});
+ ["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(ev=>b.addEventListener(ev,off,{passive:false}));
+ b.addEventListener("contextmenu",e=>e.preventDefault());
+}
 window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys.add(e.key);if(e.key==="e"||e.key==="E")interact()});
-window.addEventListener("keyup",e=>keys.delete(e.key));window.addEventListener("blur",()=>keys.clear());
-bindHold("move-left","ArrowLeft");bindHold("move-right","ArrowRight");document.getElementById("interact")?.addEventListener("click",interact);
-const ro=new ResizeObserver(resize);ro.observe(room);resize();raf=requestAnimationFrame(frame);
+window.addEventListener("keyup",e=>keys.delete(e.key));window.addEventListener("blur",()=>{keys.clear();document.querySelectorAll(".world-controls button").forEach(b=>delete b.dataset.pressed)});
+bindHold("move-left","ArrowLeft");bindHold("move-right","ArrowRight");document.getElementById("interact")?.addEventListener("pointerdown",e=>{e.preventDefault();interact()},{passive:false});
+const ro=new ResizeObserver(()=>{if(room.clientWidth>0&&room.clientHeight>0)resize()});ro.observe(room);resize();
+document.getElementById("start")?.addEventListener("click",()=>{const root=document.documentElement;if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen().catch(()=>{});});
+window.addEventListener("resize",resize);raf=requestAnimationFrame(frame);
 document.addEventListener("visibilitychange",()=>{paused=document.hidden;last=0;if(!paused&&!raf)raf=requestAnimationFrame(frame)});
 window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);keys.clear()},{once:true});
 window.OAK_WORLD={get playerX(){return p.x},get cameraX(){return camera},interact};
