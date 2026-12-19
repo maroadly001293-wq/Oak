@@ -18,6 +18,9 @@
 <section id="game-screen" class="hidden">
 <div class="hud"><div><span id="day-label">DAY 01</span><strong id="clock">05:00</strong></div><div class="progress"><span id="day-progress"></span></div><span id="period">MORNING</span></div>
 <div class="room" id="room">
+<canvas id="world-canvas" aria-label="Explore a three-room 2D house. Walk with the arrow keys or touch controls and interact with nearby objects."></canvas>
+<div class="world-hint" id="world-hint">MOVE: A / D OR ← / → &nbsp; • &nbsp; INTERACT: E</div>
+<div class="world-controls" aria-label="Movement controls"><button type="button" id="move-left" aria-label="Move left">◀</button><button type="button" id="move-right" aria-label="Move right">▶</button><button type="button" id="interact" aria-label="Interact">E</button></div>
 <div class="wall"></div><div class="window-frame"><div class="window-view" id="window-view"><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="sun" id="sun"></div><div class="distant-hill"></div></div><div class="window-cross"></div></div>
 <div class="shelf"><i></i><i></i><i></i></div><div class="picture-frame"><span>✳</span></div>
 <div class="plant-table"><div class="plant-shadow"></div><div class="tree-art" id="tree-art">
@@ -39,5 +42,6 @@
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"><div class="dialog"><p id="dialog-kicker" class="eyebrow">A NOTE</p><h2 id="dialog-title">A quiet moment.</h2><p id="dialog-body"></p><div id="dialog-choices" class="choices"></div><button id="dialog-close" class="primary hidden">CONTINUE</button></div></div>
+<script src="world.js"></script>
 <script src="game.js"></script>
 </body></html>
