@@ -106,15 +106,14 @@ function move(dt){
  p.x=next;if(dir)p.dir=dir;p.walking=Math.abs(p.vx)>12;
 }
 const points=[
- {id:"oak",x:590,label:"THE OAK",action:"inspect",range:105},
- {id:"water",x:590,label:"WATER THE OAK",action:"water",range:105},
+ {id:"oak",x:590,label:"THE OAK",action:"oak",range:105},
  {id:"breakfast",x:ROOM+190,label:"HAVE BREAKFAST",action:"breakfast",range:110},
- {id:"tidy",x:ROOM+550,label:"TIDY THE KITCHEN",action:"tidy",range:105},
- {id:"rest",x:ROOM*2+330,label:"REST",action:"rest",range:130},
+ {id:"tidy",x:ROOM+350,label:"TIDY THE KITCHEN",action:"tidy",range:105},
+ {id:"rest",x:ROOM*2+90,label:"REST",action:"rest",range:130},
  {id:"look",x:ROOM*2+700,label:"LOOK OUTSIDE",action:"look",range:110}
 ];
 let active=null;
-function nearest(){return points.map(a=>({...a,d:Math.abs(a.x-p.x)})).filter(a=>a.d<a.range).sort((a,b)=>a.d-b.d)[0]||null}
+function nearest(){return points.map(a=>{const action=a.action==="oak"?(state().watered?"inspect":"water"):a.action;const label=a.action==="oak"?(state().watered?"CHECK THE OAK":"WATER THE OAK"):a.label;return {...a,action,label,d:Math.abs(a.x-p.x)}}).filter(a=>a.d<a.range).sort((a,b)=>a.d-b.d)[0]||null}
 function interact(){const a=nearest();if(!a){hint.textContent="NOTHING TO INTERACT WITH HERE";return}document.dispatchEvent(new CustomEvent("oak:interact",{detail:{action:a.action,id:a.id}}))}
 function drawPrompt(a){if(!a)return;const sx=a.x-camera;box(clamp(sx-82,8,vw-174),vh*.12,164,30,"#11170de8");ctx.fillStyle="#e7e8d9";ctx.font="10px Arial";ctx.textAlign="center";ctx.fillText("E  ·  "+a.label,clamp(sx,90,vw-90),vh*.12+19)}
 function frame(t){if(paused){raf=requestAnimationFrame(frame);return}const dt=Math.min((t-last)/1000||0,.04);last=t;move(dt);
